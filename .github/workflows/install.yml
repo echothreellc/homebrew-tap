@@ -1,0 +1,50 @@
+name: Verify public installation
+
+on:
+  push:
+    branches: [main]
+    paths: [Formula/omarpn.rb, .github/workflows/install.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-26
+    steps:
+      - name: Install the published formula on Apple silicon
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          sw_vers
+          brew --version
+          brew tap echothreellc/tap
+          tap=$(brew --repository echothreellc/tap)
+          test "$(git -C "$tap" rev-parse HEAD)" = "$GITHUB_SHA"
+          name=echothreellc/tap/omarpn
+          brew trust --formula "$name"
+          brew audit "$name"
+          brew install --build-from-source "$name"
+          brew test "$name"
+          omarpn-cli --version
+          omarpn-tui --version
+          brew list --versions cmake pkgconf qtbase gmp libmpc mpfr libedit ncurses sqlite
+      - name: Check local retrieval and resume an exact fraction across clients
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          formula="$(brew --repository echothreellc/tap)/Formula/omarpn.rb"
+          url=$(awk -F'"' '/^  url / {print $2; exit}' "$formula")
+          digest=$(awk -F'"' '/^  sha256 / {print $2; exit}' "$formula")
+          curl -fsSL --retry 3 "$url" -o source.tar.gz
+          echo "$digest  source.tar.gz" | shasum -a 256 -c -
+          version=$(omarpn-cli --version | awk '{print $2}')
+          tar -xzf source.tar.gz --strip-components 2 "omarpn-$version/tests/homebrew.py" "omarpn-$version/tests/pty_helpers.py"
+          mkdir profile
+          prefix=$(brew --prefix echothreellc/tap/omarpn)
+          python3 -B homebrew.py save "$prefix" "$PWD/profile"
+          python3 -B homebrew.py resume "$prefix" "$PWD/profile"

@@ -1,8 +1,8 @@
 class Omarpn < Formula
   desc "Scientific reverse Polish notation calculator for the terminal"
   homepage "https://github.com/echothreellc/omarchy-omarpn"
-  url "https://github.com/echothreellc/omarchy-omarpn/releases/download/v0.10.0/omarpn-0.10.0.tar.gz"
-  sha256 "2d9d02a9ddfc89da9ec796265abe34cb8f0b7288c78b5888b6d523800f0670ff"
+  url "https://github.com/echothreellc/omarchy-omarpn/releases/download/v0.11.0/omarpn-0.11.0.tar.gz"
+  sha256 "0cb59d68e14415f0891513b64b683282f8b5a28e8be5180fa1cc08953f0090e1"
   license "MIT"
 
   depends_on "cmake" => :build
